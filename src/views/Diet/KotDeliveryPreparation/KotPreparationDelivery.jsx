@@ -238,7 +238,7 @@ const KotPreparationDelivery = () => {
             }}>
 
             <KotItemHeader
-                name={'DIET PREPERATION & DELIVERY'}
+                name={'DELIVERY'}
                 goBackPath={''}
             />
 

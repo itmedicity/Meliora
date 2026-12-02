@@ -43,7 +43,6 @@ const DietMainPreperation = ({
     const [printData, setPrintData] = useState({});
 
 
-
     /**
      * 
      * Handling the Gloabal Disptch State Access

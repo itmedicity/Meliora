@@ -10,6 +10,12 @@ import { infoNotify } from "src/views/Common/CommonCode";
 const Delivery = ({ filteredPatients, setDeliveryPatient, setOpenModal, setPrintOrderIds,
     // printData, printOrderIds,setPrintData
 }) => {
+
+
+    console.log({
+        filteredPatients
+    });
+
     const [selectedPrintItems, setSelectedPrintItems] = useState([]);
     const [printLabelData, setPrintLabelData] = useState(null);
     const [a4PrintData, setA4PrintData] = useState(null);
@@ -116,6 +122,7 @@ const Delivery = ({ filteredPatients, setDeliveryPatient, setOpenModal, setPrint
                     // Other details
                     party_name: row?.party_name,
                     meal_type: row?.meal_type,
+                    diet_name: row?.diet_name,
                     type_slno: row?.type_slno
                 });
             }
@@ -155,6 +162,7 @@ const Delivery = ({ filteredPatients, setDeliveryPatient, setOpenModal, setPrint
 
                 partyName: packet.party_name,
                 mealType: packet.meal_type,
+                diet_name: packet?.diet_name,
                 typeSlno: packet.type_slno,
 
                 items: packet.items
@@ -190,6 +198,7 @@ const Delivery = ({ filteredPatients, setDeliveryPatient, setOpenModal, setPrint
 
                 partyName: packet.party_name,
                 mealType: packet.meal_type,
+                diet_name: packet?.diet_name,
                 typeSlno: packet.type_slno,
 
                 items: packet.items

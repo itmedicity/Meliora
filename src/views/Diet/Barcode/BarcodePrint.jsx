@@ -39,7 +39,8 @@ const BarcodePrint = ({ printData, onClose }) => {
         patientName: item?.patientName || "",
         orderItem: item?.items || "",
         mealType: item?.mealType || "",
-        partyName: item?.partyName || ""
+        partyName: item?.partyName || "",
+        diet_name: item?.diet_name || "",
     }));
 
     return createPortal(
@@ -47,6 +48,7 @@ const BarcodePrint = ({ printData, onClose }) => {
             {labels?.map((label, index) => {
                 const isPateint = label?.partyName?.trim() === "PATIENT";
                 const PartyType = isPateint ? "𝑷𝑨𝑻" : "𝑩𝒀𝑺"
+                const showingDate = isPateint ? label?.diet_name : label?.mealType
                 return (
                     <section
                         className="barcode-label"
@@ -96,7 +98,7 @@ const BarcodePrint = ({ printData, onClose }) => {
                                         label?.orderItem?.map((val) => {
                                             return (
                                                 <span key={val.item_id} className="label-location-value">
-                                                    ● {val.item_code}
+                                                    ● {val.item_name}
                                                 </span>
                                             )
                                         })
@@ -106,7 +108,7 @@ const BarcodePrint = ({ printData, onClose }) => {
 
                                 <div className="label-location-row">
                                     <span className="label-packet-value">
-                                        {label?.mealType}
+                                        {showingDate}
                                     </span>
                                 </div>
 

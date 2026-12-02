@@ -40,7 +40,7 @@ const DietTransactions = [
   },
   {
     men_slno: 38,
-    name: 'KOT Preperation / Delivery',
+    name: 'Delivery',
     to: '/Home/kotprepdev',
     icon: <CiStop1 />
   },

@@ -6,7 +6,7 @@ import {
     Divider,
     IconButton
 } from "@mui/material";
-
+import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from "@mui/icons-material/Close";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
@@ -21,6 +21,8 @@ import { axioslogin } from "src/views/Axios/Axios";
 import { useSelector } from "react-redux";
 import { succesNotify, warningNotify } from "src/views/Common/CommonCode";
 import { useQueryClient } from "@tanstack/react-query";
+import { Tooltip } from "@mui/joy";
+import DietButton from "../../DietComponent/DietButton";
 
 
 const ProformaDetailsDrawer = ({
@@ -47,6 +49,8 @@ const ProformaDetailsDrawer = ({
         () => proformaDetails?.[0] || {},
         [proformaDetails]
     );
+
+
 
     const hasExistingBill = useMemo(() => {
         return Array.isArray(bills) && bills.length > 0;
@@ -215,6 +219,10 @@ const ProformaDetailsDrawer = ({
         deliverypatient
     ]);
 
+    const FetchPerformaDetails = useCallback(async () => {
+        await queryClient.invalidateQueries(['proforma-details', proforma?.assignment_detail_id])
+    }, [proforma])
+
     return (
 
         <Drawer
@@ -327,9 +335,14 @@ const ProformaDetailsDrawer = ({
                                 sx={{
                                     px: 1,
                                     py: 0.35,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: 1,
                                     borderRadius: 1,
                                     backgroundColor:
                                         status.bg
+
                                 }}
                             >
 
@@ -339,6 +352,16 @@ const ProformaDetailsDrawer = ({
                                     fontWeight={800}
                                     color={status.color}
                                 />
+                                <Tooltip title="Refresh Performa" placement="top" arrow>
+                                    <Box>
+                                        <DietButton
+                                            width={40}
+                                            name=""
+                                            icon={RefreshIcon}
+                                            onClick={FetchPerformaDetails}
+                                        />
+                                    </Box>
+                                </Tooltip>
 
                             </Box>
 
