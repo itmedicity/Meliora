@@ -4,13 +4,6 @@ import "./A4Print.css";
 
 const A4Print = ({ printData, onClose }) => {
 
-
-    console.log({
-        printData
-    });
-
-
-
     useEffect(() => {
         if (!printData) return;
 

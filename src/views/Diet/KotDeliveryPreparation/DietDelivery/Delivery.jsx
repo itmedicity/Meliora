@@ -12,9 +12,6 @@ const Delivery = ({ filteredPatients, setDeliveryPatient, setOpenModal, setPrint
 }) => {
 
 
-    console.log({
-        filteredPatients
-    });
 
     const [selectedPrintItems, setSelectedPrintItems] = useState([]);
     const [printLabelData, setPrintLabelData] = useState(null);
