@@ -78,11 +78,15 @@ const ProformaDetailsDrawer = ({
                 const baseAmount =
                     quantity * rate;
 
+
+
                 acc.subTotal += baseAmount;
                 acc.gst += gstAmount;
                 acc.discount += discount;
                 acc.total +=
                     Number(item?.amount || 0);
+
+
 
                 return acc;
 
@@ -96,6 +100,8 @@ const ProformaDetailsDrawer = ({
         );
 
     }, [proformaDetails]);
+    // Rounded grand total
+    const roundedTotal = Math.round(totals.total);
 
 
     /*  STATUS */
@@ -161,9 +167,9 @@ const ProformaDetailsDrawer = ({
                 billing_date: format(new Date(), "yyyy-MM-dd"),
                 bill_type: "PRE_GENERATED",
                 bill_generated_location: "CANTEEN",
-                total_amount: totals.total,
+                total_amount: roundedTotal,
                 paid_amount: 0,
-                balance_amount: totals.total,
+                balance_amount: roundedTotal,
                 billing_status: "OPEN",
                 bill_pay_type: billPayType,
                 employeeId: id,
@@ -216,7 +222,8 @@ const ProformaDetailsDrawer = ({
         totals,
         id,
         queryClient,
-        deliverypatient
+        deliverypatient,
+        roundedTotal
     ]);
 
     const FetchPerformaDetails = useCallback(async () => {
@@ -914,9 +921,7 @@ const ProformaDetailsDrawer = ({
 
 
                             <DietTextComponent
-                                value={`₹${totals.total.toFixed(
-                                    2
-                                )}`}
+                                value={`₹${roundedTotal}`}
                                 size={20}
                                 fontWeight={900}
                             />

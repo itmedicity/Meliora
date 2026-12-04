@@ -74,9 +74,6 @@ const ConsultationRequired = () => {
     ), [templatedetail, TemplateFoodDetail, FetchPlanFoodDetail, loadingtemplate]);
 
 
-    console.log({
-        selectedPatientData
-    });
 
 
     // Wrap in useMemo
