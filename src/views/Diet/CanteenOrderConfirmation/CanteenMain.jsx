@@ -1,5 +1,5 @@
-import React, { memo, Suspense, useMemo, useState } from 'react'
-import { Box } from '@mui/joy'
+import React, { memo, Suspense, useCallback, useMemo, useState } from 'react'
+import { Box, Tooltip } from '@mui/joy'
 import MenuIcon from '@mui/icons-material/Menu'
 import CanteenViewWrapper from './Components/CanteenViewWrapper'
 import CanteenContextDrawer from './CanteenContextDrawer'
@@ -17,6 +17,8 @@ import PizzaLoader from './Components/PizzaLoader'
 import { useQueryClient } from '@tanstack/react-query'
 import BatchPreviewModal from './Components/BatchPreviewModal'
 import { format } from 'date-fns'
+import RefreshIcon from '@mui/icons-material/Refresh';
+
 
 const DRAWER_WIDTH = 280
 
@@ -27,12 +29,15 @@ const CanteenMain = ({
     activeTab
 }) => {
 
+
+
     const [open, setOpen] = useState(true);
     const [isScrolled, setIsScrolled] = useState(false);
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [modalType, setModalType] = useState(null);
     const [loading, SetLoading] = useState(false);
     const [selectedRows, setSelectedRows] = useState([]);
+
 
     const [openBatchPreview, setOpenBatchPreview] = useState(false);
     const [batchRemark, setBatchRemark] = useState("");
@@ -54,7 +59,7 @@ const CanteenMain = ({
 
 
     const HandleOpenBatchCheck = async (todate) => {
-       
+
         const productionDate = format(todate, "yyyy-MM-dd");
         try {
             SetLoading(true)
@@ -109,6 +114,11 @@ const CanteenMain = ({
             SetLoading(false)
         }
     };
+
+    const RefetchOrderDetails = useCallback(async () => {
+        await queryClient.invalidateQueries(['canteenorders', activeTab])
+    }, [activeTab]);
+
 
     return (
         <Box
@@ -172,34 +182,51 @@ const CanteenMain = ({
                         size={22}
                         value="CANTEEN ORDER MANAGEMENT"
                     />
-                    {
-                        activeTab === "CONFIRMED" &&
-                        <DietButton
-                            width={200}
-                            name={'CONFIRM ORDER BATCH'}
-                            icon={BatchPredictionIcon}
-                            onClick={() => {
 
-                                if (!selectedRows?.length) {
+                    <Box sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 1
+                    }}>
 
-                                    return warningNotify(
-                                        "Select Order Before Processing!"
-                                    );
-                                }
+                        {
+                            activeTab === "CONFIRMED" &&
+                            <DietButton
+                                width={200}
+                                name={'CONFIRM ORDER BATCH'}
+                                icon={BatchPredictionIcon}
+                                onClick={() => {
 
-                                if (!batchFoodDetail?.length) {
+                                    if (!selectedRows?.length) {
 
-                                    return warningNotify(
-                                        "No Batch Food For Inserting!"
-                                    );
-                                }
+                                        return warningNotify(
+                                            "Select Order Before Processing!"
+                                        );
+                                    }
 
-                                setOpenBatchPreview(true);
-                            }}
-                        />
-                    }
+                                    if (!batchFoodDetail?.length) {
 
+                                        return warningNotify(
+                                            "No Batch Food For Inserting!"
+                                        );
+                                    }
 
+                                    setOpenBatchPreview(true);
+                                }}
+                            />
+                        }
+                        <Tooltip title="Refresh Order Details" placement="top" arrow>
+                            <Box>
+                                <DietButton
+                                    width={40}
+                                    name=""
+                                    icon={RefreshIcon}
+                                    onClick={RefetchOrderDetails}
+                                />
+                            </Box>
+                        </Tooltip>
+                    </Box>
                 </Box>
 
                 {/* CONTENT */}
@@ -254,4 +281,4 @@ const CanteenMain = ({
     )
 }
 
-export default memo(CanteenMain)
+export default memo(CanteenMain);

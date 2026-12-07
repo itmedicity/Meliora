@@ -23,10 +23,6 @@ const FoodNameSection = ({
 
     const { data: ItemFiles = [] } = useFetchItemFiles(formData?.item_id);
 
-    console.log({
-        ItemFiles
-    });
-
 
     useEffect(() => {
         if (!Array.isArray(ItemFiles)) {

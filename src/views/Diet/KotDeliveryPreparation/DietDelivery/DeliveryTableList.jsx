@@ -272,6 +272,7 @@ const DeliveryTableList = ({
                     // Other details
                     party_name: row?.party_name,
                     meal_type: row?.meal_type,
+                    diet_name: row?.diet_name,
                     type_slno: row?.type_slno
                 });
             }
@@ -311,6 +312,7 @@ const DeliveryTableList = ({
 
             partyName: packet.party_name,
             mealType: packet.meal_type,
+            diet_name: packet?.diet_name,
             typeSlno: packet.type_slno,
 
             items: packet.items
@@ -408,9 +410,9 @@ const DeliveryTableList = ({
                         const isBystander =
                             row?.party_type_id === 1;
 
-                        const isPendingItem =
-                            row?.ItemStatus?.toUpperCase() ===
-                            "PENDING";
+                        // const isPendingItem =
+                        //     row?.ItemStatus?.toUpperCase() ===
+                        //     "PENDING";
 
 
                         const normalizedStatus =
@@ -572,9 +574,10 @@ const DeliveryTableList = ({
                                 <Cell width={120}>
                                     <Tooltip
                                         title={
-                                            isPendingItem
-                                                ? "Not Pickedup Yet! Please Wait...!"
-                                                : ""
+                                            "Click to View Bill Details"
+                                            // isPendingItem
+                                            //     ? "Not Pickedup Yet! Please Wait...!"
+                                            //     : ""
                                         }
                                     >
                                         <span>
@@ -584,16 +587,17 @@ const DeliveryTableList = ({
                                                 width={80}
                                                 icon={ReceiptLongIcon}
                                                 onClick={
-                                                    isPendingItem
-                                                        ? () => { }
-                                                        : () => {
-                                                            setOpenModal(
-                                                                "performa"
-                                                            );
-                                                            setDeliveryPatient(
-                                                                row
-                                                            );
-                                                        }
+                                                    // isPendingItem
+                                                    //     ? () => { }
+                                                    //     : 
+                                                    () => {
+                                                        setOpenModal(
+                                                            "performa"
+                                                        );
+                                                        setDeliveryPatient(
+                                                            row
+                                                        );
+                                                    }
                                                 }
                                             />
                                         </span>

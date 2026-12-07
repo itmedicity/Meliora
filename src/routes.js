@@ -1060,7 +1060,7 @@ const routes = [
   },
   {
     path: 'kotprepdev',
-    name: 'KOT Preperation / Delivery',
+    name: 'KOT  Delivery',
     element: (
       <KotFilterProvider>
         <KotPreparationDelivery />

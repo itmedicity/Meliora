@@ -6,7 +6,7 @@ import {
     Divider,
     IconButton
 } from "@mui/material";
-
+import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from "@mui/icons-material/Close";
 import ReceiptLongIcon from "@mui/icons-material/ReceiptLong";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
@@ -21,6 +21,8 @@ import { axioslogin } from "src/views/Axios/Axios";
 import { useSelector } from "react-redux";
 import { succesNotify, warningNotify } from "src/views/Common/CommonCode";
 import { useQueryClient } from "@tanstack/react-query";
+import { Tooltip } from "@mui/joy";
+import DietButton from "../../DietComponent/DietButton";
 
 
 const ProformaDetailsDrawer = ({
@@ -48,6 +50,8 @@ const ProformaDetailsDrawer = ({
         [proformaDetails]
     );
 
+
+
     const hasExistingBill = useMemo(() => {
         return Array.isArray(bills) && bills.length > 0;
     }, [bills]);
@@ -74,11 +78,15 @@ const ProformaDetailsDrawer = ({
                 const baseAmount =
                     quantity * rate;
 
+
+
                 acc.subTotal += baseAmount;
                 acc.gst += gstAmount;
                 acc.discount += discount;
                 acc.total +=
                     Number(item?.amount || 0);
+
+
 
                 return acc;
 
@@ -92,6 +100,8 @@ const ProformaDetailsDrawer = ({
         );
 
     }, [proformaDetails]);
+    // Rounded grand total
+    const roundedTotal = Math.round(totals.total);
 
 
     /*  STATUS */
@@ -157,9 +167,9 @@ const ProformaDetailsDrawer = ({
                 billing_date: format(new Date(), "yyyy-MM-dd"),
                 bill_type: "PRE_GENERATED",
                 bill_generated_location: "CANTEEN",
-                total_amount: totals.total,
+                total_amount: roundedTotal,
                 paid_amount: 0,
-                balance_amount: totals.total,
+                balance_amount: roundedTotal,
                 billing_status: "OPEN",
                 bill_pay_type: billPayType,
                 employeeId: id,
@@ -212,8 +222,13 @@ const ProformaDetailsDrawer = ({
         totals,
         id,
         queryClient,
-        deliverypatient
+        deliverypatient,
+        roundedTotal
     ]);
+
+    const FetchPerformaDetails = useCallback(async () => {
+        await queryClient.invalidateQueries(['proforma-details', proforma?.assignment_detail_id])
+    }, [proforma])
 
     return (
 
@@ -327,9 +342,14 @@ const ProformaDetailsDrawer = ({
                                 sx={{
                                     px: 1,
                                     py: 0.35,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    gap: 1,
                                     borderRadius: 1,
                                     backgroundColor:
                                         status.bg
+
                                 }}
                             >
 
@@ -339,6 +359,16 @@ const ProformaDetailsDrawer = ({
                                     fontWeight={800}
                                     color={status.color}
                                 />
+                                <Tooltip title="Refresh Performa" placement="top" arrow>
+                                    <Box>
+                                        <DietButton
+                                            width={40}
+                                            name=""
+                                            icon={RefreshIcon}
+                                            onClick={FetchPerformaDetails}
+                                        />
+                                    </Box>
+                                </Tooltip>
 
                             </Box>
 
@@ -891,9 +921,7 @@ const ProformaDetailsDrawer = ({
 
 
                             <DietTextComponent
-                                value={`₹${totals.total.toFixed(
-                                    2
-                                )}`}
+                                value={`₹${roundedTotal}`}
                                 size={20}
                                 fontWeight={900}
                             />

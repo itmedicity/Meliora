@@ -73,6 +73,9 @@ const ConsultationRequired = () => {
         templatedetail, TemplateFoodDetail, FetchPlanFoodDetail, loadingtemplate
     ), [templatedetail, TemplateFoodDetail, FetchPlanFoodDetail, loadingtemplate]);
 
+
+
+
     // Wrap in useMemo
     const filteredData = useMemo(() => {
         return DietPlanData?.filter(item => {
@@ -321,6 +324,37 @@ const ConsultationRequired = () => {
     }, [FetchAllConsultation]);
 
 
+
+    // Handle Remark Details
+    const HandleRemarkEdit = useCallback(async (remark) => {
+
+        if (!empId) return errorNotify("Unknown User Please Login Agains");
+
+        if (!remark || remark?.trim() === "") return warningNotify("Remark is Empty... Please Provide Some thing!");
+
+        const payload = {
+            remark: remark,
+            updated_by: empId,
+            plan_id: PlanId
+        };
+
+        try {
+            const response = await axioslogin.post('/patientdietplan/update-dremark', payload);
+
+            const { success, message } = response?.data ?? {};
+
+            if (success !== 1) return warningNotify("Error in Updating the Remarks");
+
+            succesNotify(message || "Updated SuccessFully");
+
+        } catch (error) {
+            console.error("Remark Edit Error", error)
+            errorNotify("Error in Remark Editing")
+        };
+
+    }, [empId, PlanId])
+
+
     return (
         <Box sx={{
             width: '100%',
@@ -506,19 +540,31 @@ const ConsultationRequired = () => {
                         )}
 
                         {modalType === "view" && (
-                            <>
+                            <Box
+                                sx={{
+                                    width: "100%",
+                                    height: "100%",
+                                    overflowY: "auto",
+                                    overflowX: "hidden",
+                                    scrollbarWidth: "none",
+                                    "&::-webkit-scrollbar": {
+                                        display: "none",
+                                    },
+                                }}
+                            >
                                 <DietConsultationDetails
                                     consultation={selectedPatientData}
                                 />
 
                                 <ConsultationRemarks
                                     consultation={selectedPatientData}
+                                    onSaveDietitianRemark={HandleRemarkEdit}
                                 />
 
                                 <TemplateFoodDetails
                                     templateData={groupedData}
                                 />
-                            </>
+                            </Box>
 
                         )}
 
