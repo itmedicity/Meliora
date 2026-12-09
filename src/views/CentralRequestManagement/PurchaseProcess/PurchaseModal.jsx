@@ -1,4 +1,4 @@
-import { Box, Checkbox, Modal, ModalClose, ModalDialog, Textarea, Tooltip, Typography } from '@mui/joy'
+import { Box, Checkbox, CssVarsProvider, Modal, ModalClose, ModalDialog, Radio, RadioGroup, Textarea, Tooltip, Typography } from '@mui/joy'
 import React, { Fragment, memo, useCallback, useMemo, useState } from 'react'
 import { Paper } from '@mui/material'
 import CusCheckBox from 'src/views/Components/CusCheckBox'
@@ -107,7 +107,14 @@ const PurchaseModal = ({
     work_orderNo: '',
     order_date: '',
     order_remark: '',
-    datacollFlagKMC: false
+    datacollFlagKMC: false,
+    installation_commissioning: 1,
+    warranty: false,
+    guarante: false,
+    licence: false,
+    insurence: false,
+    commision_report: false,
+    contract: false
   })
   const {
     datacollFlag,
@@ -130,7 +137,14 @@ const PurchaseModal = ({
     work_orderNo,
     order_date,
     order_remark,
-    datacollFlagKMC
+    datacollFlagKMC,
+    installation_commissioning,
+    warranty,
+    guarante,
+    licence,
+    insurence,
+    commision_report,
+    contract
   } = purchaseState
 
   const [selectFile, setSelectFile] = useState([])
@@ -183,6 +197,23 @@ const PurchaseModal = ({
     },
     []
   )
+  const handleInstallationChange = useCallback(e => {
+    const val = Number(e.target.value)
+    setPurchaseState(prev => ({
+      ...prev,
+      installation_commissioning: val,
+      ...(val === 0
+        ? {
+            warranty: false,
+            guarante: false,
+            licence: false,
+            insurence: false,
+            commision_report: false,
+            contract: false
+          }
+        : {})
+    }))
+  }, [])
   const updateDataCollFlag = useCallback(e => {
     setPurchaseState(prev => ({
       ...prev,
@@ -327,9 +358,29 @@ const PurchaseModal = ({
       ack_remarks: order_remark,
       create_user: id,
       work_orderNo: work_orderNo,
-      order_date: order_date
+      order_date: order_date,
+      installation_commissioning: installation_commissioning,
+      warranty: installation_commissioning === 1 && warranty ? 1 : 0,
+      guarante: installation_commissioning === 1 && guarante ? 1 : 0,
+      licence: installation_commissioning === 1 && licence ? 1 : 0,
+      insurence: installation_commissioning === 1 && insurence ? 1 : 0,
+      commision_report: installation_commissioning === 1 && commision_report ? 1 : 0,
+      contract: installation_commissioning === 1 && contract ? 1 : 0
     }
-  }, [req_slno, order_remark, id, work_orderNo, order_date])
+  }, [
+    req_slno,
+    order_remark,
+    id,
+    work_orderNo,
+    order_date,
+    installation_commissioning,
+    warranty,
+    guarante,
+    licence,
+    insurence,
+    commision_report,
+    contract
+  ])
 
   const QuatationCallPatch = useMemo(() => {
     return {
@@ -509,7 +560,14 @@ const PurchaseModal = ({
         approval_level: val.approval_level,
         po_type: val.po_type,
         po_expiry: val.po_expiry !== null ? format(new Date(val.po_expiry), 'yyyy-MM-dd') : null,
-        sub_store_slno: val.sub_store_slno
+        sub_store_slno: val.sub_store_slno,
+        installation_commissioning: installation_commissioning,
+        warranty: installation_commissioning === 1 && warranty ? 1 : 0,
+        guarante: installation_commissioning === 1 && guarante ? 1 : 0,
+        licence: installation_commissioning === 1 && licence ? 1 : 0,
+        insurence: installation_commissioning === 1 && insurence ? 1 : 0,
+        commision_report: installation_commissioning === 1 && commision_report ? 1 : 0,
+        contract: installation_commissioning === 1 && contract ? 1 : 0
       }
     })
     const InsertPODetails = async postdataDetl => {
@@ -686,6 +744,13 @@ const PurchaseModal = ({
     PoCompletePatch,
     WorkOrder,
     datacollFlagKMC,
+    installation_commissioning,
+    warranty,
+    guarante,
+    licence,
+    insurence,
+    commision_report,
+    contract,
     reset
   ])
 
@@ -1344,6 +1409,103 @@ const PurchaseModal = ({
                 <Box sx={{ width: '100%', pl: 1, pb: 0.3, pr: 0.5, flexWrap: 'wrap' }}>
                   <CrfReqDetailCmpnt poDetails={podetailData} />
                 </Box>
+              ) : null}
+              {poadding === true || WorkOrder === true ? (
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    mx: 0.2,
+                    mt: 0.8,
+                    borderRadius: 2,
+                    borderColor: '#bbdefb',
+                    overflow: 'hidden',
+                    boxShadow: '0 2px 6px rgba(20, 93, 160, 0.08)'
+                  }}
+                >
+                  <Box
+                    sx={{
+                      bgcolor: '#e3f2fd',
+                      px: 1.5,
+                      py: 0.8,
+                      borderBottom: '1px solid #bbdefb',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between'
+                    }}
+                  >
+                    <Typography sx={{ fontSize: 14, fontWeight: 'bold', color: '#145DA0' }}>
+                      Installation &amp; Commissioning Details
+                    </Typography>
+                  </Box>
+                  <Box sx={{ p: 1.5, bgcolor: '#fafcff' }}>
+                    <CssVarsProvider>
+                      <RadioGroup
+                        name="installation_commissioning"
+                        orientation="horizontal"
+                        value={installation_commissioning}
+                        onChange={handleInstallationChange}
+                        sx={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}
+                      >
+                        <Radio
+                          value={1}
+                          label="Installation and Commissioning Needed"
+                          color="primary"
+                          size="sm"
+                          sx={{ fontSize: 13, fontWeight: 600, color: '#145DA0' }}
+                        />
+                        <Radio
+                          value={0}
+                          label="No Installation and Commissioning Needed"
+                          color="neutral"
+                          size="sm"
+                          sx={{ fontSize: 13, fontWeight: 600, color: '#555' }}
+                        />
+                      </RadioGroup>
+                    </CssVarsProvider>
+                    {installation_commissioning === 1 ? (
+                      <Box
+                        sx={{
+                          mt: 1.2,
+                          pt: 1.2,
+                          borderTop: '1px dashed #cbd5e1',
+                          display: 'grid',
+                          gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))',
+                          gap: 1.2
+                        }}
+                      >
+                        {[
+                          { field: 'warranty', label: 'Warranty', value: warranty },
+                          { field: 'guarante', label: 'Guarantee', value: guarante },
+                          { field: 'licence', label: 'Licence Needed', value: licence },
+                          { field: 'insurence', label: 'Insurance', value: insurence },
+                          { field: 'commision_report', label: 'Commission Report', value: commision_report },
+                          { field: 'contract', label: 'If Contract/Lease Agreement', value: contract }
+                        ].map(item => (
+                          <Box
+                            key={item.field}
+                            sx={{
+                              p: 0.8,
+                              bgcolor: 'white',
+                              border: '1px solid #e2e8f0',
+                              borderRadius: 1.5
+                            }}
+                          >
+                            <CusCheckBox
+                              variant="outlined"
+                              color="primary"
+                              size="sm"
+                              label={item.label}
+                              name={item.field}
+                              value={item.value}
+                              checked={item.value}
+                              onCheked={handleCheckboxChange(item.field)}
+                            />
+                          </Box>
+                        ))}
+                      </Box>
+                    ) : null}
+                  </Box>
+                </Paper>
               ) : null}
               {po_prepartion === 1 && poadding === false ? (
                 <Paper variant="outlined" sx={{ mt: 0.4, flexWrap: 'wrap' }}>

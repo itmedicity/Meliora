@@ -14,10 +14,15 @@ const CommonReportTable = ({
     tableDataLength,
     filteredData,
     columns,
-    formatCellValue
+    formatCellValue,
+    averageTatStats = null
 }) => {
     const totalWidth = useMemo(() => {
         return columns.reduce((acc, col) => acc + col.width, 0)
+    }, [columns])
+
+    const tatAnnounceToOutIndex = useMemo(() => {
+        return columns.findIndex(col => col.key === 'TAT_ANSMT_PTOUT')
     }, [columns])
 
     return (
@@ -217,6 +222,52 @@ const CommonReportTable = ({
                             </tr>
                         ))}
                     </tbody>
+                    {filteredData.length > 0 && averageTatStats && averageTatStats.hasData && tatAnnounceToOutIndex !== -1 && (
+                        <tfoot>
+                            <tr
+                                style={{
+                                    backgroundColor: '#f5f3ff',
+                                    position: 'sticky',
+                                    bottom: 0,
+                                    zIndex: 2,
+                                    boxShadow: '0 -2px 6px rgba(0,0,0,0.06)'
+                                }}
+                            >
+                                <td
+                                    colSpan={tatAnnounceToOutIndex}
+                                    style={{
+                                        textAlign: 'right',
+                                        paddingRight: '16px',
+                                        fontWeight: 700,
+                                        fontSize: '12.5px',
+                                        color: '#4c1d95',
+                                        borderTop: '2px solid #cbd5e1'
+                                    }}
+                                >
+                                    Average TAT: Announce → Patient Out ({averageTatStats.count} records):
+                                </td>
+                                <td
+                                    style={{
+                                        textAlign: 'center',
+                                        fontFamily: 'monospace',
+                                        fontWeight: 800,
+                                        fontSize: '13px',
+                                        color: '#4c1d95',
+                                        borderTop: '2px solid #cbd5e1'
+                                    }}
+                                    title={averageTatStats.displayString}
+                                >
+                                    {averageTatStats.formattedHHMMSS}
+                                </td>
+                                {columns.length - tatAnnounceToOutIndex - 1 > 0 && (
+                                    <td
+                                        colSpan={columns.length - tatAnnounceToOutIndex - 1}
+                                        style={{ borderTop: '2px solid #cbd5e1' }}
+                                    />
+                                )}
+                            </tr>
+                        </tfoot>
+                    )}
                 </Table>
             )}
         </Sheet>

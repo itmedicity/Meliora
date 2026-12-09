@@ -199,6 +199,12 @@ const RequisitionReport = () => {
                                 if (tat) item.TAT_ANOUN_TODISBILL = tat
                             }
 
+                            // Calculate TAT: Bill Date -> Patient Out if missing
+                            if (item.BILL_DATE && item.PATIENT_OUT && (!item.TAT_BILLDATE_PTOUT || item.TAT_BILLDATE_PTOUT === '::' || item.TAT_BILLDATE_PTOUT === '-')) {
+                                const tat = computeTatString(item.BILL_DATE, item.PATIENT_OUT)
+                                if (tat) item.TAT_BILLDATE_PTOUT = tat
+                            }
+
                             // Merge bed cleaning details by BED_NO
                             const bedKey = item.BED_NO ? String(item.BED_NO).trim().toUpperCase() : null
                             if (bedKey && bedCleaningMap.has(bedKey)) {
@@ -324,12 +330,14 @@ const RequisitionReport = () => {
                     (row.NURSTATION_NAME && String(row.NURSTATION_NAME).toLowerCase().includes(term)) ||
                     (row.BED_NO && String(row.BED_NO).toLowerCase().includes(term)) ||
                     (row.BILL_TYPES && String(row.BILL_TYPES).toLowerCase().includes(term)) ||
+                    (row.CUSTOMER_NAME && String(row.CUSTOMER_NAME).toLowerCase().includes(term)) ||
                     (row.ADMISS_REASON && String(row.ADMISS_REASON).toLowerCase().includes(term)) ||
                     (row.DISCHARGE_STATUS && String(row.DISCHARGE_STATUS).toLowerCase().includes(term)) ||
                     (row.CLN_REQ && String(row.CLN_REQ).toLowerCase().includes(term)) ||
                     (row.CLN_COMPLETED && String(row.CLN_COMPLETED).toLowerCase().includes(term)) ||
                     (row.TAT_CL_REW_CL_COMP && String(row.TAT_CL_REW_CL_COMP).toLowerCase().includes(term)) ||
-                    (row.TAT_ANOUN_TODISBILL && String(row.TAT_ANOUN_TODISBILL).toLowerCase().includes(term))
+                    (row.TAT_ANOUN_TODISBILL && String(row.TAT_ANOUN_TODISBILL).toLowerCase().includes(term)) ||
+                    (row.TAT_BILLDATE_PTOUT && String(row.TAT_BILLDATE_PTOUT).toLowerCase().includes(term))
                 )
             })
         }

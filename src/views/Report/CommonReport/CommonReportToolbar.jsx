@@ -10,7 +10,8 @@ import {
     Option,
     Checkbox,
     Button,
-    Divider
+    Divider,
+    Tooltip
 } from '@mui/joy'
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined'
 import DownloadIcon from '@mui/icons-material/Download'
@@ -18,6 +19,7 @@ import ClearIcon from '@mui/icons-material/Clear'
 import FilterAltIcon from '@mui/icons-material/FilterAlt'
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth'
 import PaymentsIcon from '@mui/icons-material/Payments'
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import moment from 'moment'
 
 const CommonReportToolbar = ({
@@ -45,7 +47,8 @@ const CommonReportToolbar = ({
     setOnlyWithDischargeAnnounced,
     showDischargeAnnounced = true,
     searchTerm,
-    setSearchTerm
+    setSearchTerm,
+    averageTatStats = null
 }) => {
     const hasData = tableDataLength > 0
 
@@ -144,7 +147,32 @@ const CommonReportToolbar = ({
                 </Box>
 
                 {/* RIGHT SIDE: SUMMARY BADGE & EXPORT BUTTON */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                    {hasData && averageTatStats && averageTatStats.hasData && (
+                        <Tooltip
+                            title={`Average TAT: Announce → Patient Out across ${averageTatStats.count} valid record(s) (${averageTatStats.displayString})`}
+                            arrow
+                            placement="top"
+                        >
+                            <Chip
+                                variant="soft"
+                                color="primary"
+                                size="md"
+                                startDecorator={<TimerOutlinedIcon sx={{ fontSize: 17 }} />}
+                                sx={{
+                                    fontWeight: 700,
+                                    height: 34,
+                                    borderRadius: '6px',
+                                    px: 1.5,
+                                    bgcolor: '#ede9fe',
+                                    color: '#5b21b6'
+                                }}
+                            >
+                                Avg Announce → Patient Out: {averageTatStats.formattedHHMMSS} ({averageTatStats.displayString})
+                            </Chip>
+                        </Tooltip>
+                    )}
+
                     {hasData && (
                         <Chip
                             variant="soft"
