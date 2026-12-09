@@ -10,6 +10,7 @@ export const columns = [
     { key: "NURSTATION_NAME", label: "Nursing Station", width: 170, align: "left", group: "general", tooltipMl: "നഴ്സിംഗ് സ്റ്റേഷൻ" },
     { key: "BED_NO", label: "Bed No", width: 100, align: "center", group: "general", tooltipMl: "ബെഡ് നമ്പർ (കിടക്ക നമ്പർ)" },
     { key: "BILL_TYPES", label: "Bill Type", width: 100, align: "center", group: "general", tooltipMl: "ബിൽ തരം (ക്യാഷ് / ക്രെഡിറ്റ്)" },
+    { key: "CUSTOMER_NAME", label: "Customer Name", width: 200, align: "left", group: "general", tooltipMl: "കസ്റ്റമർ / ഇൻഷുറൻസ് പേര്" },
     { key: "DURATION_OF_STAY", label: "Stay (Days)", width: 100, align: "center", group: "general", tooltipMl: "കിടത്തിച്ചികിത്സയിലായിരുന്ന ദിവസങ്ങൾ" },
     { key: "ADMIS_DATE_TIME", label: "Admission Date & Time", width: 170, align: "center", group: "timestamp", tooltipMl: "രോഗി അഡ്മിറ്റ് ആയ തീയതിയും സമയവും" },
     { key: "DIS_ANNOUNCED", label: "Discharge Announced", width: 170, align: "center", group: "timestamp", tooltipMl: "ഡിസ്ചാർജ് പ്രഖ്യാപിച്ച തീയതിയും സമയവും" },
@@ -39,6 +40,7 @@ export const columns = [
     { key: "TAT_DISENTRY_DISBILL", label: "TAT: Disch Entry → Disch Bill", width: 180, align: "center", group: "tat", tooltipMl: "ഡിസ്ചാർജ് എൻട്രി മുതൽ ഡിസ്ചാർജ് ബിൽ തയ്യാറാക്കുന്നത് വരെയുള്ള സമയം" },
     { key: "TAT_DISBILL_RECEIPT", label: "TAT: Disch Bill → Receipt", width: 175, align: "center", group: "tat", tooltipMl: "ഡിസ്ചാർജ് ബിൽ മുതൽ പണം അടച്ച രസീത് നൽകുന്നത് വരെയുള്ള സമയം" },
     { key: "TAT_RECEIPT_PTOUT", label: "TAT: Receipt → Patient Out", width: 175, align: "center", group: "tat", tooltipMl: "രസീത് നൽകിയത് മുതൽ രോഗി പുറത്തുപോകുന്നത് വരെയുള്ള സമയം" },
+    { key: "TAT_BILLDATE_PTOUT", label: "TAT: Bill Date → Patient Out", width: 180, align: "center", group: "tat", tooltipMl: "ഫൈനൽ ബിൽ തയ്യാറാക്കിയത് മുതൽ രോഗി വാർഡിൽ നിന്ന് പുറത്തിറങ്ങുന്നത് വരെയുള്ള സമയം" },
     { key: "TAT_ANSMT_PTOUT", label: "TAT: Announce → Patient Out", width: 180, align: "center", group: "tat", tooltipMl: "ഡിസ്ചാർജ് പ്രഖ്യാപിച്ചത് മുതൽ രോഗി ആശുപത്രി വിട്ടിറങ്ങുന്നത് വരെയുള്ള ആകെ സമയം" },
     { key: "TAT_CL_REW_CL_COMP", label: "TAT: Cln Req → Cln Comp", width: 180, align: "center", group: "tat", tooltipMl: "ബെഡ് ക്ലീനിംഗ് അപേക്ഷ മുതൽ പൂർത്തിയായത് വരെയുള്ള സമയം" },
 ]
@@ -47,4 +49,82 @@ export const formatCellValue = (val, isTat) => {
     if (val === null || val === undefined || val === '') return '-'
     if (isTat && (val === '::' || String(val).trim() === '::')) return '-'
     return String(val)
+}
+
+const parseTatToSeconds = (val) => {
+    if (val === null || val === undefined) return null
+    const str = String(val).trim()
+    if (!str || str === '-' || str === '::') return null
+    const match = str.match(/^(\d+):(\d{1,2}):(\d{1,2})$/)
+    if (!match) return null
+    const hours = parseInt(match[1], 10)
+    const minutes = parseInt(match[2], 10)
+    const seconds = parseInt(match[3], 10)
+    if (isNaN(hours) || isNaN(minutes) || isNaN(seconds) || minutes >= 60 || seconds >= 60) {
+        return null
+    }
+    return hours * 3600 + minutes * 60 + seconds
+}
+
+// Calculate average TAT: Announce -> Patient Out (TAT_ANSMT_PTOUT)
+export const calculateAverageAnnounceToOut = (records) => {
+    if (!records || !Array.isArray(records) || records.length === 0) {
+        return {
+            hasData: false,
+            count: 0,
+            avgSeconds: 0,
+            avgMinutes: 0,
+            formattedHHMMSS: '-',
+            displayString: '-'
+        }
+    }
+
+    let totalSeconds = 0
+    let validCount = 0
+
+    records.forEach(row => {
+        const seconds = parseTatToSeconds(row.TAT_ANSMT_PTOUT)
+        if (seconds !== null) {
+            totalSeconds += seconds
+            validCount++
+        }
+    })
+
+    if (validCount === 0) {
+        return {
+            hasData: false,
+            count: 0,
+            avgSeconds: 0,
+            avgMinutes: 0,
+            formattedHHMMSS: '-',
+            displayString: '-'
+        }
+    }
+
+    const avgSeconds = Math.round(totalSeconds / validCount)
+    const hours = Math.floor(avgSeconds / 3600)
+    const minutes = Math.floor((avgSeconds % 3600) / 60)
+    const remainingSec = avgSeconds % 60
+
+    const formattedHHMMSS = `${hours < 10 ? '0' : ''}${hours}:${String(minutes).padStart(2, '0')}:${String(remainingSec).padStart(2, '0')}`
+
+    let displayString = ''
+    if (hours > 0) {
+        displayString = `${hours} hr ${minutes} min`
+    } else if (minutes > 0) {
+        displayString = remainingSec > 0 ? `${minutes} min ${remainingSec} sec` : `${minutes} min`
+    } else {
+        displayString = `${remainingSec} sec`
+    }
+
+    const avgMinutes = Number((avgSeconds / 60).toFixed(1))
+
+    return {
+        hasData: true,
+        count: validCount,
+        avgSeconds,
+        avgMinutes,
+        formattedHHMMSS,
+        displayString
+    }
 }

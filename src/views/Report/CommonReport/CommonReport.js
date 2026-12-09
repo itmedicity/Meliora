@@ -5,7 +5,7 @@ import * as XLSX from 'xlsx'
 import CardMasterClose from 'src/views/Components/CardMasterClose'
 import { axiosellider } from 'src/views/Axios/Axios'
 import { infoNotify, warningNotify } from 'src/views/Common/CommonCode'
-import { columns, formatCellValue } from './CommonReportColumns'
+import { columns, formatCellValue, calculateAverageAnnounceToOut } from './CommonReportColumns'
 import CommonReportToolbar from './CommonReportToolbar'
 import CommonReportTable from './CommonReportTable'
 
@@ -200,6 +200,12 @@ const CommonReport = () => {
                                 if (tat) item.TAT_ANOUN_TODISBILL = tat
                             }
 
+                            // Calculate TAT: Bill Date -> Patient Out if missing
+                            if (item.BILL_DATE && item.PATIENT_OUT && (!item.TAT_BILLDATE_PTOUT || item.TAT_BILLDATE_PTOUT === '::' || item.TAT_BILLDATE_PTOUT === '-')) {
+                                const tat = computeTatString(item.BILL_DATE, item.PATIENT_OUT)
+                                if (tat) item.TAT_BILLDATE_PTOUT = tat
+                            }
+
                             // Merge bed cleaning details by BED_NO
                             const bedKey = item.BED_NO ? String(item.BED_NO).trim().toUpperCase() : null
                             if (bedKey && bedCleaningMap.has(bedKey)) {
@@ -336,18 +342,25 @@ const CommonReport = () => {
                     (row.NURSTATION_NAME && String(row.NURSTATION_NAME).toLowerCase().includes(term)) ||
                     (row.BED_NO && String(row.BED_NO).toLowerCase().includes(term)) ||
                     (row.BILL_TYPES && String(row.BILL_TYPES).toLowerCase().includes(term)) ||
+                    (row.CUSTOMER_NAME && String(row.CUSTOMER_NAME).toLowerCase().includes(term)) ||
                     (row.ADMISS_REASON && String(row.ADMISS_REASON).toLowerCase().includes(term)) ||
                     (row.DISCHARGE_STATUS && String(row.DISCHARGE_STATUS).toLowerCase().includes(term)) ||
                     (row.CLN_REQ && String(row.CLN_REQ).toLowerCase().includes(term)) ||
                     (row.CLN_COMPLETED && String(row.CLN_COMPLETED).toLowerCase().includes(term)) ||
                     (row.TAT_CL_REW_CL_COMP && String(row.TAT_CL_REW_CL_COMP).toLowerCase().includes(term)) ||
-                    (row.TAT_ANOUN_TODISBILL && String(row.TAT_ANOUN_TODISBILL).toLowerCase().includes(term))
+                    (row.TAT_ANOUN_TODISBILL && String(row.TAT_ANOUN_TODISBILL).toLowerCase().includes(term)) ||
+                    (row.TAT_BILLDATE_PTOUT && String(row.TAT_BILLDATE_PTOUT).toLowerCase().includes(term))
                 )
             })
         }
 
         return result
     }, [tableData, selectedDepartment, selectedBillType, excludeOncology, excludeObservation, onlyWithDischargeAnnounced, searchTerm])
+
+    // Calculate average TAT: Announce -> Patient Out for filtered records
+    const averageTatStats = useMemo(() => {
+        return calculateAverageAnnounceToOut(filteredData)
+    }, [filteredData])
 
     // Excel export handler
     const onExportClick = useCallback(() => {
@@ -368,6 +381,18 @@ const CommonReport = () => {
             return row
         })
 
+        // Add summary row for Average TAT: Announce -> Patient Out at bottom of Excel export
+        if (averageTatStats && averageTatStats.hasData) {
+            const avgRow = {}
+            columns.forEach(col => {
+                if (col.key === "PATIENT_NAME") avgRow[col.label] = "AVERAGE TAT: ANNOUNCE -> PATIENT OUT"
+                else if (col.key === "DEPARTMENT_NAME") avgRow[col.label] = selectedDepartment !== 'ALL' ? selectedDepartment : 'All Departments'
+                else if (col.key === "TAT_ANSMT_PTOUT") avgRow[col.label] = `${averageTatStats.formattedHHMMSS} (${averageTatStats.displayString})`
+                else avgRow[col.label] = ""
+            })
+            exportRows.push(avgRow)
+        }
+
         const worksheet = XLSX.utils.json_to_sheet(exportRows)
         const workbook = XLSX.utils.book_new()
         XLSX.utils.book_append_sheet(workbook, worksheet, "Common Report")
@@ -377,7 +402,7 @@ const CommonReport = () => {
         const obsSuffix = excludeObservation ? '_without_Observation' : ''
         const dischSuffix = onlyWithDischargeAnnounced ? '_with_Disch_Announced' : ''
         XLSX.writeFile(workbook, `Common_Report_${dailyDateFrom}_to_${dailyDateTo}${deptSuffix}${billTypeSuffix}${oncoSuffix}${obsSuffix}${dischSuffix}.xlsx`)
-    }, [filteredData, dailyDateFrom, dailyDateTo, selectedDepartment, selectedBillType, excludeOncology, excludeObservation, onlyWithDischargeAnnounced])
+    }, [filteredData, dailyDateFrom, dailyDateTo, selectedDepartment, selectedBillType, excludeOncology, excludeObservation, onlyWithDischargeAnnounced, averageTatStats])
 
     return (
         <CardMasterClose title=" DISCHARGE TAT REPORT" close={backToSetting}>
@@ -405,6 +430,7 @@ const CommonReport = () => {
                 setOnlyWithDischargeAnnounced={setOnlyWithDischargeAnnounced}
                 searchTerm={searchTerm}
                 setSearchTerm={setSearchTerm}
+                averageTatStats={averageTatStats}
             />
             <CommonReportTable
                 loading={loading}
@@ -412,6 +438,7 @@ const CommonReport = () => {
                 filteredData={filteredData}
                 columns={columns}
                 formatCellValue={formatCellValue}
+                averageTatStats={averageTatStats}
             />
         </CardMasterClose>
     )
