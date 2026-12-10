@@ -165,7 +165,7 @@ const DietTypeGrouping = () => {
                             alignItems: 'center',
                             display: 'flex',
                             justifyContent: 'center',
-                            pb: 1,
+                            pb: 10,
                             flexDirection: 'column'
                         }}>
                             <Box sx={{ width: '100%', mt: 1 }}>
