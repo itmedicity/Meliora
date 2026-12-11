@@ -83,6 +83,13 @@ const DietTransactions = [
     to: '/Home/diettypegroup',
     icon: <CiStop1 />
   },
+  {
+    men_slno: 395,
+    name: 'Bill History',
+    to: '/Home/BillHistory',
+    icon: <CiStop1 />
+  },
+
 ]
 
 export default DietTransactions

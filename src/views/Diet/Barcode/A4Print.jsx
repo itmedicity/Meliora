@@ -139,14 +139,17 @@ const A4Print = ({ printData, onClose }) => {
                                         </span> */}
 
                                         {
-                                            label?.orderItem?.map((val) => {
-                                                return (
-                                                    <span key={val.item_id} className="label-location-value">
-                                                        ● {val.item_name}
-                                                    </span>
-                                                )
-                                            })
+                                            label?.orderItem?.map((val) => (
+                                                <span
+                                                    key={val.item_id}
+                                                    className="label-location-value"
+                                                    style={{ display: "block" }}
+                                                >
+                                                    ● {val.item_name} - {val?.quantity}
+                                                </span>
+                                            ))
                                         }
+
                                     </div>
                                 )}<div className="label-location-row">
                                     <span className="label-packet-value">

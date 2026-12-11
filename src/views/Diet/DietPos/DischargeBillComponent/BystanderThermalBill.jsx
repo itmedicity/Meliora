@@ -1,3 +1,4 @@
+
 import React, { forwardRef, useMemo } from "react";
 import { format } from "date-fns";
 
@@ -10,40 +11,42 @@ const BystanderThermalBill = forwardRef(
         },
         ref
     ) => {
-
         const proforma = useMemo(
             () => proformaDetails?.[0] || {},
             [proformaDetails]
         );
 
+        console.log({
+            proforma
+        });
+
+
         const totals = useMemo(() => {
-
-            return proformaDetails.reduce(
+            return (proformaDetails || []).reduce(
                 (acc, item) => {
-
                     const qty = Number(item?.quantity || 0);
                     const rate = Number(item?.rate || 0);
                     const gst = Number(item?.gst_amount || 0);
                     const discount = Number(item?.discount || 0);
-                    const amount = Number(item?.amount || 0);
 
+                    acc.totalQuantity += qty;
                     acc.subTotal += qty * rate;
                     acc.discount += discount;
                     acc.gst += gst;
-                    acc.netAmount += amount;
 
                     return acc;
-
                 },
                 {
+                    totalQuantity: 0,
                     subTotal: 0,
                     discount: 0,
                     gst: 0,
-                    netAmount: 0,
                 }
             );
-
         }, [proformaDetails]);
+
+        const grandTotal =
+            totals.subTotal + totals.gst - totals.discount;
 
         const paymentLabel = {
             INPATIENT_CREDIT: "INPATIENT CREDIT",
@@ -55,8 +58,10 @@ const BystanderThermalBill = forwardRef(
             ? new Date(proforma.service_date)
             : new Date();
 
-        return (
+        const formatAmount = (amount) =>
+            Number(amount || 0).toFixed(2);
 
+        return (
             <div
                 ref={ref}
                 style={{
@@ -68,11 +73,8 @@ const BystanderThermalBill = forwardRef(
                     color: "#000",
                 }}
             >
-
                 {/* HEADER */}
-
                 <div style={{ textAlign: "center" }}>
-
                     <div style={{ fontSize: 15 }}>
                         <b>TRAVANCORE MEDICITY</b>
                     </div>
@@ -80,165 +82,109 @@ const BystanderThermalBill = forwardRef(
                     Bystander Billing Receipt
                     <br />
                     Kollam
-
                 </div>
 
                 <hr />
 
                 {/* BILL DETAILS */}
-
                 <div>
-                    Admission :{" "}
-                    {proforma?.admission_id || "-"}
+                    Admission : {proforma?.patient_id || "-"}
                 </div>
 
                 <div>
-                    Party :{" "}
-                    {proforma?.party_name || "BYSTANDER"}
+                    Party : {proforma?.party_name || "BYSTANDER"}
                 </div>
 
                 <div>
-                    Date :{" "}
-                    {format(
-                        billDate,
-                        "dd/MM/yyyy hh:mm a"
-                    )}
+                    Date : {format(billDate, "dd/MM/yyyy hh:mm a")}
                 </div>
 
                 <div>
-                    Payment :{" "}
-                    {paymentLabel?.[billPayType] || "-"}
+                    Payment : {paymentLabel[billPayType] || "-"}
+                </div>
+                <div>
+                    Bed : {proforma?.fb_bdc_no || "-"}
                 </div>
 
 
                 <hr />
+
                 {/* TABLE HEADER */}
+                <div style={{ display: "flex", fontWeight: "bold" }}>
+                    <span style={{ width: "46%" }}>Item</span>
 
-                <div
-                    style={{
-                        display: "flex",
-                        fontWeight: "bold",
-                    }}
-                >
-
-                    <span style={{ width: "46%" }}>
-                        Item
-                    </span>
-
-                    <span
-                        style={{
-                            width: "20%",
-                            textAlign: "right",
-                        }}
-                    >
+                    <span style={{ width: "20%", textAlign: "right" }}>
                         Qty
                     </span>
 
-                    <span
-                        style={{
-                            width: "34%",
-                            textAlign: "right",
-                        }}
-                    >
+                    <span style={{ width: "34%", textAlign: "right" }}>
                         Amt
                     </span>
-
                 </div>
 
                 <hr />
 
                 {/* ITEMS */}
+                {(proformaDetails || []).map((item, index) => {
+                    const qty = Number(item?.quantity || 0);
+                    const rate = Number(item?.rate || 0);
+                    const amount = Number(item?.amount || 0);
 
-                {proformaDetails.map(
-                    (item, index) => {
+                    const itemName =
+                        item?.item_name ||
+                        item?.description ||
+                        "Item";
 
-                        const qty =
-                            Number(item?.quantity || 0);
-
-                        const rate =
-                            Number(item?.rate || 0);
-
-                        // const amount =
-                        //     Number(item?.amount || 0);
-
-                        const itemName =
-                            item?.item_name ||
-                            item?.description ||
-                            "Item";
-
-                        return (
-
-                            <div
-                                key={
-                                    item?.proforma_detail_id ||
-                                    index
-                                }
-                                style={{
-                                    marginBottom: 3,
-                                }}
-                            >
-
-                                {/* ITEM NAME */}
-
-                                <div
+                    return (
+                        <div
+                            key={item?.proforma_detail_id || index}
+                            style={{ marginBottom: 3 }}
+                        >
+                            <div style={{ display: "flex" }}>
+                                <span
                                     style={{
-                                        display: "flex",
+                                        width: "46%",
+                                        wordBreak: "break-word",
                                     }}
                                 >
+                                    {itemName}
+                                </span>
 
-                                    <span
-                                        style={{
-                                            width: "46%",
-                                            wordBreak:
-                                                "break-word",
-                                        }}
-                                    >
-                                        {itemName}
-                                    </span>
-
-                                    <span
-                                        style={{
-                                            width: "20%",
-                                            textAlign:
-                                                "right",
-                                        }}
-                                    >
-                                        {qty}
-                                    </span>
-
-                                    <span
-                                        style={{
-                                            width: "34%",
-                                            textAlign:
-                                                "right",
-                                        }}
-                                    >
-                                        {rate.toFixed(2)}
-                                    </span>
-
-                                </div>
-
-                                {/* RATE */}
-
-                                <div
+                                <span
                                     style={{
-                                        fontSize: "10px",
-                                        fontWeight: "normal",
+                                        width: "20%",
+                                        textAlign: "right",
                                     }}
                                 >
-                                    @ ₹{rate.toFixed(2)}
-                                </div>
+                                    {qty}
+                                </span>
 
+                                <span
+                                    style={{
+                                        width: "34%",
+                                        textAlign: "right",
+                                    }}
+                                >
+                                    {formatAmount(amount)}
+                                </span>
                             </div>
 
-                        );
-
-                    }
-                )}
+                            <div
+                                style={{
+                                    fontSize: "10px",
+                                    fontWeight: "normal",
+                                }}
+                            >
+                                @ ₹{formatAmount(rate)}
+                            </div>
+                        </div>
+                    );
+                })}
 
                 <hr />
 
                 {/* TOTALS */}
+
 
                 <div
                     style={{
@@ -247,23 +193,7 @@ const BystanderThermalBill = forwardRef(
                     }}
                 >
                     <span>Sub Total</span>
-
-                    <span>
-                        {totals.subTotal.toFixed(2)}
-                    </span>
-                </div>
-
-                <div
-                    style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                    }}
-                >
-                    <span>Discount</span>
-
-                    <span>
-                        {totals.discount.toFixed(2)}
-                    </span>
+                    <span>{formatAmount(totals.subTotal)}</span>
                 </div>
 
                 <div
@@ -273,16 +203,12 @@ const BystanderThermalBill = forwardRef(
                     }}
                 >
                     <span>GST</span>
-
-                    <span>
-                        {totals.gst.toFixed(2)}
-                    </span>
+                    <span>{formatAmount(totals.gst)}</span>
                 </div>
 
                 <hr />
 
                 {/* GRAND TOTAL */}
-
                 <div
                     style={{
                         display: "flex",
@@ -291,46 +217,27 @@ const BystanderThermalBill = forwardRef(
                         fontSize: "13px",
                     }}
                 >
-
-                    <span>
-                        Grand Total
-                    </span>
-
-                    <span>
-                        ₹ {totals.netAmount.toFixed(2)}
-                    </span>
-
+                    <span>Grand Total</span>
+                    <span>₹ {formatAmount(grandTotal)}</span>
                 </div>
 
                 <hr />
 
-                {/* FOOTER DETAILS */}
+                {/* FOOTER */}
+                <div>Printed By : {empname || "-"}</div>
 
                 <div>
-                    Printed By : {empname || "-"}
-                </div>
-
-                <div>
-                    Printed On :{" "}
-                    {format(
-                        new Date(),
-                        "dd/MM/yyyy hh:mm a"
-                    )}
+                    Printed On : {format(new Date(), "dd/MM/yyyy hh:mm a")}
                 </div>
 
                 <hr />
 
                 <div style={{ textAlign: "center" }}>
-
                     Thank You
                     <br />
-
                     Diet & Nutrition Department
-
                 </div>
-
             </div>
-
         );
     }
 );

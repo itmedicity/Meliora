@@ -1,13 +1,20 @@
+
 import React, { memo, useEffect, useState } from 'react'
 import { Box, Typography } from '@mui/joy'
 
-const DietDetailExpand = ({ children, sx = {}, name, status = false, condition = false }) => {
+const DietDetailExpand = ({
+    children,
+    sx = {},
+    name,
+    status = false,
+    condition = false
+}) => {
 
     const [open, setOpen] = useState(status)
 
     useEffect(() => {
         setOpen(false)
-    }, [condition]);
+    }, [condition])
 
     return (
         <Box
@@ -15,26 +22,28 @@ const DietDetailExpand = ({ children, sx = {}, name, status = false, condition =
                 width: '100%',
                 border: '1px solid #9393938c',
                 borderRadius: 5,
-                cursor: 'pointer',
-                overflow: 'hidden',
                 transition: 'border-color 0.2s ease',
                 mb: 1,
-                position: 'relative',
-                overflowY: 'auto',
-                scrollbarWidth: 'none', // Firefox
-                msOverflowStyle: 'none', // IE & Edge
-                '&::-webkit-scrollbar': {
-                    display: 'none' // Chrome, Safari
-                },
-                ...((condition && open) ? { height: "80%" } : {}),
+                display: 'flex',
+                flexDirection: 'column',
+
+                // Expanded height
+                ...(condition && open
+                    ? {
+                        height: '80%',
+                        minHeight: 0
+                    }
+                    : {}),
+
                 ...sx
             }}
         >
             {/* HEADER */}
             <Box
-                onClick={!condition ? undefined : () => setOpen(p => !p)}
+                onClick={condition ? () => setOpen(p => !p) : undefined}
                 sx={{
                     height: 30,
+                    minHeight: 30,
                     display: 'flex',
                     alignItems: 'center',
                     px: 1,
@@ -44,7 +53,9 @@ const DietDetailExpand = ({ children, sx = {}, name, status = false, condition =
                     bgcolor: '#fff',
                     position: 'sticky',
                     top: 0,
-                    zIndex: 999
+                    zIndex: 10,
+                    cursor: condition ? 'pointer' : 'default',
+                    borderRadius: 'inherit'
                 }}
             >
                 <Typography fontSize={12}>
@@ -55,10 +66,17 @@ const DietDetailExpand = ({ children, sx = {}, name, status = false, condition =
             {/* EXPANDABLE CONTENT */}
             <Box
                 sx={{
-                    maxHeight: open ? '2000px' : 0,
-                    transition: 'max-height 0.4s ease, opacity 0.4s ease',
-                    overflow: 'hidden',
+                    display: open ? 'block' : 'none',
+                    flex: 1,
+                    minHeight: 0,
+                    overflowY: 'auto',
+                    overflowX: 'hidden',
+                    scrollbarWidth: 'none',
+                    msOverflowStyle: 'none',
 
+                    '&::-webkit-scrollbar': {
+                        display: 'none'
+                    }
                 }}
             >
                 {children}
