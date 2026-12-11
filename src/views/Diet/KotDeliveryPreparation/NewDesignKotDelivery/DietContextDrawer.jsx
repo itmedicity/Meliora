@@ -34,7 +34,7 @@ const DietContextDrawer = ({
                 ? prev.filter(id => id !== slno)
                 : [...prev, slno]
         );
-        
+
     }
 
     return (

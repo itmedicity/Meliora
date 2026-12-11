@@ -1,3 +1,4 @@
+
 import React, { memo, useMemo } from "react";
 import {
     Box,
@@ -13,7 +14,6 @@ import useThermalPrint from "../../DietPos/DischargeBillComponent/useThermalPrin
 import BystanderThermalBill from "../../DietPos/DischargeBillComponent/BystanderThermalBill";
 import { useSelector } from "react-redux";
 
-
 const BillPreview = ({
     proformaDetails = [],
     billPayType = ""
@@ -21,17 +21,15 @@ const BillPreview = ({
 
     const { thermalBillRef, printThermalBill } = useThermalPrint();
 
-      const empname = useSelector(state => {
-        return state.LoginUserData.empname
-      })
+    const empname = useSelector(state => state.LoginUserData.empname);
 
     const proforma = useMemo(
         () => proformaDetails?.[0] || {},
         [proformaDetails]
     );
 
+    // TOTAL CALCULATION
     const totals = useMemo(() => {
-
         return (proformaDetails || []).reduce(
             (acc, item) => {
 
@@ -40,23 +38,26 @@ const BillPreview = ({
                 const gstAmount = Number(item?.gst_amount || 0);
                 const discount = Number(item?.discount || 0);
 
-                acc.subTotal += quantity * rate;
+                const itemAmount = quantity * rate;
+
+                acc.totalQuantity += quantity;
+                acc.subTotal += itemAmount;
                 acc.gst += gstAmount;
                 acc.discount += discount;
-                acc.total += Number(item?.amount || 0);
 
                 return acc;
-
             },
             {
+                totalQuantity: 0,
                 subTotal: 0,
                 gst: 0,
-                discount: 0,
-                total: 0
+                discount: 0
             }
         );
-
     }, [proformaDetails]);
+
+    const grandTotal =
+        totals.subTotal + totals.gst - totals.discount;
 
     const paymentLabel = {
         INPATIENT_CREDIT: "INPATIENT CREDIT",
@@ -64,10 +65,13 @@ const BillPreview = ({
         BYSTANDER_CREDIT: "BYSTANDER CREDIT"
     };
 
+    const formatAmount = (amount) =>
+        Number(amount || 0).toFixed(2);
+
     return (
         <Box>
 
-            {/* BILL */}
+            {/* BILL PREVIEW */}
             <Box
                 className="thermal-bill"
                 sx={{
@@ -84,16 +88,12 @@ const BillPreview = ({
             >
 
                 {/* HEADER */}
-
                 <Stack
                     alignItems="center"
                     spacing={0.3}
                 >
-
                     <ReceiptLongIcon
-                        sx={{
-                            fontSize: 25
-                        }}
+                        sx={{ fontSize: 25 }}
                     />
 
                     <DietTextComponent
@@ -120,7 +120,6 @@ const BillPreview = ({
                         size={8}
                         color="text.secondary"
                     />
-
                 </Stack>
 
                 <Divider
@@ -131,7 +130,6 @@ const BillPreview = ({
                 />
 
                 {/* PATIENT / PARTY */}
-
                 <Stack spacing={0.4}>
 
                     <Stack
@@ -145,7 +143,7 @@ const BillPreview = ({
                         />
 
                         <DietTextComponent
-                            value={proforma?.admission_id || "-"}
+                            value={proforma?.patient_id || "-"}
                             size={8}
                             fontWeight={700}
                         />
@@ -162,10 +160,7 @@ const BillPreview = ({
                         />
 
                         <DietTextComponent
-                            value={
-                                proforma?.party_name ||
-                                "BYSTANDER"
-                            }
+                            value={proforma?.party_name || "BYSTANDER"}
                             size={8}
                             fontWeight={700}
                         />
@@ -182,13 +177,29 @@ const BillPreview = ({
                         />
 
                         <DietTextComponent
-                            value={
-                                paymentLabel?.[billPayType] || "-"
-                            }
+                            value={paymentLabel?.[billPayType] || "-"}
                             size={8}
                             fontWeight={800}
                         />
                     </Stack>
+
+                    <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                    >
+                        <DietTextComponent
+                            value="Bed"
+                            size={8}
+                            color="text.secondary"
+                        />
+
+                        <DietTextComponent
+                            value={proforma?.fb_bdc_no || "-"}
+                            size={8}
+                            fontWeight={800}
+                        />
+                    </Stack>
+
 
                 </Stack>
 
@@ -200,7 +211,6 @@ const BillPreview = ({
                 />
 
                 {/* ITEMS */}
-
                 <Stack spacing={0.7}>
 
                     <Stack
@@ -221,74 +231,60 @@ const BillPreview = ({
                     </Stack>
 
                     <Divider
-                        sx={{
-                            borderStyle: "dashed"
-                        }}
+                        sx={{ borderStyle: "dashed" }}
                     />
 
-                    {proformaDetails.map(
-                        (item, index) => {
+                    {proformaDetails.map((item, index) => {
 
-                            const quantity =
-                                Number(item?.quantity || 0);
+                        const quantity = Number(item?.quantity || 0);
+                        const rate = Number(item?.rate || 0);
 
-                            const rate =
-                                Number(item?.rate || 0);
+                        // ITEM AMOUNT = QUANTITY × RATE
+                        const itemAmount = quantity * rate;
 
-                            return (
-                                <Box
-                                    key={
-                                        item?.proforma_detail_id ||
-                                        index
-                                    }
+                        return (
+                            <Box
+                                key={item?.proforma_detail_id || index}
+                            >
+                                <Stack
+                                    direction="row"
+                                    justifyContent="space-between"
+                                    spacing={1}
                                 >
 
-                                    <Stack
-                                        direction="row"
-                                        justifyContent="space-between"
-                                        spacing={1}
+                                    <Box
+                                        sx={{
+                                            minWidth: 0,
+                                            flex: 1
+                                        }}
                                     >
-
-                                        <Box
-                                            sx={{
-                                                minWidth: 0,
-                                                flex: 1
-                                            }}
-                                        >
-
-                                            <DietTextComponent
-                                                value={
-                                                    item?.item_name ||
-                                                    item?.description ||
-                                                    "Item"
-                                                }
-                                                size={8}
-                                                fontWeight={700}
-                                            />
-
-                                            <DietTextComponent
-                                                value={
-                                                    `${quantity} × ₹${rate.toFixed(2)}`
-                                                }
-                                                size={7}
-                                                color="text.secondary"
-                                            />
-
-                                        </Box>
-
                                         <DietTextComponent
-                                            value={`₹${rate.toFixed(2)}`}
+                                            value={
+                                                item?.item_name ||
+                                                item?.description ||
+                                                "Item"
+                                            }
                                             size={8}
-                                            fontWeight={800}
+                                            fontWeight={700}
                                         />
 
-                                    </Stack>
+                                        <DietTextComponent
+                                            value={`${quantity} × ₹${formatAmount(rate)}`}
+                                            size={7}
+                                            color="text.secondary"
+                                        />
+                                    </Box>
 
-                                </Box>
-                            );
+                                    <DietTextComponent
+                                        value={`₹${formatAmount(itemAmount)}`}
+                                        size={8}
+                                        fontWeight={800}
+                                    />
 
-                        }
-                    )}
+                                </Stack>
+                            </Box>
+                        );
+                    })}
 
                 </Stack>
 
@@ -300,8 +296,22 @@ const BillPreview = ({
                 />
 
                 {/* TOTALS */}
-
                 <Stack spacing={0.4}>
+
+                    <Stack
+                        direction="row"
+                        justifyContent="space-between"
+                    >
+                        <DietTextComponent
+                            value="Total Qty"
+                            size={8}
+                        />
+
+                        <DietTextComponent
+                            value={totals.totalQuantity}
+                            size={8}
+                        />
+                    </Stack>
 
                     <Stack
                         direction="row"
@@ -313,7 +323,7 @@ const BillPreview = ({
                         />
 
                         <DietTextComponent
-                            value={`₹${totals.subTotal.toFixed(2)}`}
+                            value={`₹${formatAmount(totals.subTotal)}`}
                             size={8}
                         />
                     </Stack>
@@ -328,7 +338,7 @@ const BillPreview = ({
                         />
 
                         <DietTextComponent
-                            value={`₹${totals.gst.toFixed(2)}`}
+                            value={`₹${formatAmount(totals.gst)}`}
                             size={8}
                         />
                     </Stack>
@@ -344,7 +354,7 @@ const BillPreview = ({
                             />
 
                             <DietTextComponent
-                                value={`- ₹${totals.discount.toFixed(2)}`}
+                                value={`- ₹${formatAmount(totals.discount)}`}
                                 size={8}
                             />
                         </Stack>
@@ -357,12 +367,12 @@ const BillPreview = ({
                         }}
                     />
 
+                    {/* GRAND TOTAL */}
                     <Stack
                         direction="row"
                         justifyContent="space-between"
                         alignItems="center"
                     >
-
                         <DietTextComponent
                             value="TOTAL"
                             size={12}
@@ -370,11 +380,10 @@ const BillPreview = ({
                         />
 
                         <DietTextComponent
-                            value={`₹${totals.total.toFixed(2)}`}
+                            value={`₹${formatAmount(grandTotal)}`}
                             size={15}
                             fontWeight={900}
                         />
-
                     </Stack>
 
                 </Stack>
@@ -387,12 +396,10 @@ const BillPreview = ({
                 />
 
                 {/* FOOTER */}
-
                 <Stack
                     alignItems="center"
                     spacing={0.3}
                 >
-
                     <DietTextComponent
                         value="Thank you"
                         size={8}
@@ -404,13 +411,11 @@ const BillPreview = ({
                         size={7}
                         color="text.secondary"
                     />
-
                 </Stack>
 
             </Box>
 
             {/* PRINT BUTTON */}
-
             <Box
                 sx={{
                     display: "flex",
@@ -418,19 +423,17 @@ const BillPreview = ({
                     mb: 2
                 }}
             >
-                <button
-                    onClick={printThermalBill}
-                >
+                <button onClick={printThermalBill}>
                     Print Bill
                 </button>
             </Box>
 
-
+            {/* HIDDEN THERMAL BILL */}
             <div
                 style={{
                     position: "absolute",
                     left: "-9999px",
-                    top: 0,
+                    top: 0
                 }}
             >
                 <BystanderThermalBill

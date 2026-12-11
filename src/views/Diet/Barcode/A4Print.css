@@ -46,6 +46,10 @@
         display: none !important;
     }
 
+    .label-location-value {
+        display: block;
+        margin-bottom: 4px;
+    }
 
     /* Show only A4 print container */
     body>.a4-barcode-print-container {

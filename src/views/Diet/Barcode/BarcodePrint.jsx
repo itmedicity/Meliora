@@ -5,6 +5,7 @@ import "./BarcodePrint.css";
 const BarcodePrint = ({ printData, onClose }) => {
 
 
+
     useEffect(() => {
         if (!printData) return;
 
@@ -95,13 +96,15 @@ const BarcodePrint = ({ printData, onClose }) => {
                                             BED:
                                         </span> */}
                                     {
-                                        label?.orderItem?.map((val) => {
-                                            return (
-                                                <span key={val.item_id} className="label-location-value">
-                                                    ● {val.item_name}
-                                                </span>
-                                            )
-                                        })
+                                        label?.orderItem?.map((val) => (
+                                            <span
+                                                key={val.item_id}
+                                                className="label-location-value"
+                                                style={{ display: "block" }}
+                                            >
+                                                ● {val.item_name} - {val?.quantity}
+                                            </span>
+                                        ))
                                     }
 
                                 </div>

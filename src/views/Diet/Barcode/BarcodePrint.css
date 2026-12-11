@@ -91,6 +91,12 @@
         page-break-before: auto !important;
     }
 
+
+    .label-location-value {
+        display: block;
+        margin-bottom: 4px;
+    }
+
     /*
       The final label should not create an extra blank page.
     */
